@@ -1,3 +1,17 @@
+#define LED_ROUGE   0
+#define LED_ORANGE  1
+#define LED_VERTE   4
+#define LED_PIETON  7
+#define BOUTON      6
+
+void allumer(int broche) {
+  GPIOA->BSRR = (1U << broche);
+}
+
+void eteindre(int broche) {
+  GPIOA->BSRR = (1U << (broche + 16));
+}
+
 void setup() {
   RCC->IOPENR |= RCC_IOPENR_GPIOAEN;
 
@@ -9,20 +23,30 @@ void setup() {
   GPIOA->MODER &= ~(3U<<12);
   GPIOA->PUPDR = (GPIOA->PUPDR & ~(3U<<12)) | (1U<<12);
 
-  GPIOA->BSRR = (1U<<4);        // vert allumé
+  allumer(LED_VERTE);       // vert allumé
 }
 
 void loop() {
-  if ((GPIOA->IDR & (1U<<6)) != 0) return;  // pas d'appui : le vert reste
+  
+  // pas d'appui : le feu reste au vert
+  if ((GPIOA->IDR & (1U<<BOUTON)) != 0) return;
 
-  GPIOA->BSRR = (1U<<(4+16)) | (1U<<1);     // vert -> orange
+  eteindre(LED_VERTE);    // vert -> orange
+  allumer(LED_ORANGE);
   delay(3000);
-  GPIOA->BSRR = (1U<<(1+16)) | (1U<<0);     // orange -> rouge
+
+  eteindre(LED_ORANGE);   // orange -> rouge
+  allumer(LED_ROUGE);
   delay(1000);
-  GPIOA->BSRR = (1U<<7);                    // piétons : passez
+
+  allumer(LED_PIETON);
   delay(6000);
-  GPIOA->BSRR = (1U<<(7+16));               // piétons : stop
+
+  eteindre(LED_PIETON);
   delay(2000);
-  GPIOA->BSRR = (1U<<(0+16)) | (1U<<4);     // rouge -> vert
-  delay(5000);                              // temps minimal au vert
+ 
+  eteindre(LED_ROUGE);   // rouge -> vert
+  allumer(LED_VERTE);
+  delay(5000);
+
 }
